@@ -8,7 +8,6 @@ import (
 
 	"github.com/google/go-tpm/tpm2"
 	"github.com/google/go-tpm/tpm2/transport"
-	"github.com/google/go-tpm/tpm2/transport/simulator"
 	"github.com/google/go-tpm/tpmutil"
 	"github.com/kairos-io/tpm-helpers/backend"
 )
@@ -58,8 +57,11 @@ func (w *TPMTransportWrapper) Close() error {
 func getTPMTransport(o *TPMOptions) (*TPMTransportWrapper, error) {
 	if o.emulated {
 		if emulatedDevice == nil {
-			var err error
-			emulatedDevice, err = simulator.OpenSimulator()
+			emu, err := currentEmulator()
+			if err != nil {
+				return nil, err
+			}
+			emulatedDevice, err = emu.Transport()
 			if err != nil {
 				return nil, err
 			}

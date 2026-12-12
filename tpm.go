@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/google/go-attestation/attest"
-	"github.com/google/go-tpm-tools/simulator"
 	"github.com/kairos-io/tpm-helpers/backend"
 	"github.com/pkg/errors"
 )
@@ -57,17 +56,14 @@ func getTPM(c *config) (*attest.TPM, error) {
 		}
 		cfg.CommandChannel = backend.FromTransport(tpmTransport)
 	} else if c.emulated {
-		var sim *simulator.Simulator
-		var err error
-		if c.seed != 0 {
-			sim, err = simulator.GetWithFixedSeedInsecure(c.seed)
-		} else {
-			sim, err = simulator.Get()
-		}
+		emu, err := currentEmulator()
 		if err != nil {
 			return nil, err
 		}
-		cfg.CommandChannel = backend.Fake(sim)
+		cfg.CommandChannel, err = emu.CommandChannel(c.seed)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	return attest.OpenTPM(cfg)

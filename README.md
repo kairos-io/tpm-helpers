@@ -194,3 +194,25 @@ The implementation reads and verifies these PCRs:
 - **PCR 11**: Unified Kernel Image (UKI) measurements
 
 These PCRs establish the "golden" boot state during enrollment and verify it hasn't changed during subsequent requests.
+
+## Testing with an emulated TPM
+
+The `Emulated` and `EmulatedTPM` options open an in-process TPM simulator. The
+simulator lives in its own package, `emulator`, because it links the TPM 2.0
+reference code, which needs cgo and the OpenSSL headers. A program that only
+verifies quotes does not build it.
+
+Register it once, for example in the test suite setup:
+
+```go
+import (
+	tpm "github.com/kairos-io/tpm-helpers"
+	"github.com/kairos-io/tpm-helpers/emulator"
+)
+
+func init() {
+	tpm.UseEmulator(emulator.Simulator{})
+}
+```
+
+Without it, the emulated options fail with "no TPM emulator set".
